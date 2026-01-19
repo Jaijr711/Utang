@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <button id="back-btn" class="icon-btn hidden">←</button>
+        <h1 id="page-title">Utang</h1>
+        <div style="width: 24px;"></div> <!-- Spacer -->
+    </header>
+
+    <main id="app">
+        <!-- Home Screen -->
+        <section id="home-screen" class="screen">
+            <div id="loan-list"></div>
+            <button id="fab-add" class="fab">+</button>
+        </section>
+
+        <!-- Add Loan Screen -->
+        <section id="add-loan-screen" class="screen hidden">
+            <div class="form-group">
+                <label for="loan-title">Title</label>
+                <input type="text" id="loan-title" placeholder="e.g. Car Loan">
+            </div>
+            <div class="form-group">
+                <label for="loan-amount">Total Amount</label>
+                <input type="number" id="loan-amount" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="loan-desc">Description (Optional)</label>
+                <textarea id="loan-desc" rows="3"></textarea>
+            </div>
+            <button id="btn-save-loan" class="btn primary">Save Utang</button>
+        </section>
+
+        <!-- Loan Detail Screen -->
+        <section id="detail-screen" class="screen hidden">
+            <div class="card summary-card">
+                <h2 id="detail-title">Utang Title</h2>
+                <p id="detail-desc" class="subtitle">Description</p>
+                <div class="row">
+                    <span>Total Debt:</span>
+                    <span id="detail-total">₱0.00</span>
+                </div>
+                <div class="row">
+                    <span>Remaining:</span>
+                    <span id="detail-balance" class="highlight">₱0.00</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Make a Payment</h3>
+                <div class="input-row">
+                    <input type="number" id="payment-amount" placeholder="Amount">
+                    <button id="btn-pay" class="btn success">Pay</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Borrow More</h3>
+                <div class="input-row">
+                    <input type="number" id="borrow-amount" placeholder="Amount">
+                    <button id="btn-borrow" class="btn warning">Add</button>
+                </div>
+            </div>
+
+            <h3>Transaction History</h3>
+            <ul id="history-list" class="list"></ul>
+        </section>
+    </main>
+
+    <!-- Global Loading Overlay -->
+    <div id="loading-overlay" class="overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="overlay hidden">
+        <div class="modal-card">
+            <h3>Are you sure?</h3>
+            <p id="confirm-message">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="btn-cancel-modal" class="btn">Cancel</button>
+                <button id="btn-confirm-modal" class="btn danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
