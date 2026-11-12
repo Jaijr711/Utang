@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hacked Prank</title>
+<style>
+  /* Layout: full-screen single-dark "hacker terminal" that glitches, then flips to a bright JOKE LANG reveal */
+  :root{
+    --bg:#05070a;
+    --term:#0a1410;
+    --green:#38f06a;
+    --green-dim:#1c7a38;
+    --red:#ff3b3b;
+    --fg:#d7ffe3;
+    --muted:#5b7a66;
+    --joke-bg:#ffd23f;
+    --joke-ink:#1a1205;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font-family:"SF Mono",ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;
+    overflow:hidden;-webkit-tap-highlight-color:transparent;
+  }
+  .wrap{
+    position:relative;height:100%;width:100%;
+    display:flex;flex-direction:column;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-bottom,0px));
+  }
+
+  /* ---- Terminal stage ---- */
+  .term{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+  .bar{
+    display:flex;align-items:center;gap:8px;color:var(--green);
+    font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+    padding-bottom:10px;border-bottom:1px solid var(--green-dim);margin-bottom:10px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 10px var(--red);animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .log{flex:1;min-height:0;overflow:hidden;font-size:.82rem;line-height:1.5}
+  .line{white-space:pre-wrap;word-break:break-word}
+  .line .ok{color:var(--green)}
+  .line .warn{color:var(--red);font-weight:700}
+  .line .dim{color:var(--muted)}
+  .cursor{display:inline-block;width:.6ch;background:var(--green);animation:blink .8s steps(2) infinite}
+
+  .progress{margin-top:12px}
+  .pbar{height:14px;border:1px solid var(--green-dim);border-radius:3px;overflow:hidden;background:#0c1a12}
+  .pfill{height:100%;width:0;background:linear-gradient(90deg,var(--green-dim),var(--green));transition:width .2s linear}
+  .pnum{font-size:.72rem;color:var(--green);margin-top:6px;letter-spacing:.1em}
+
+  .hint{
+    text-align:center;color:var(--muted);font-size:.72rem;
+    padding-top:12px;letter-spacing:.08em;
+  }
+  .hint b{color:var(--green)}
+
+  /* glitch shake on whole screen */
+  .glitch{animation:shake .25s infinite}
+  @keyframes shake{
+    0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}
+    50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-2px)}
+    100%{transform:translate(2px,2px)}
+  }
+  .scan::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:4;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.28) 2px 4px);
+    mix-blend-mode:multiply;
+  }
+
+  /* ---- Fake cracks ---- */
+  .cracks{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .15s}
+  .cracks.show{opacity:1}
+  .cracks svg{width:100%;height:100%}
+
+  /* ---- Reveal ---- */
+  .reveal{
+    position:fixed;inset:0;z-index:9;display:none;
+    flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    text-align:center;background:var(--joke-bg);color:var(--joke-ink);
+    padding-left:max(24px,env(safe-area-inset-left,0px));
+    padding-right:max(24px,env(safe-area-inset-right,0px));
+    padding-block:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));
+  }
+  .reveal.show{display:flex;animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .emoji{font-size:clamp(4rem,22vw,8rem);line-height:1;animation:wiggle 1.2s ease-in-out infinite}
+  @keyframes wiggle{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  .reveal h1{
+    margin:0;font-size:clamp(2.4rem,13vw,5rem);font-weight:900;letter-spacing:-.02em;
+    text-transform:uppercase;line-height:.95;text-wrap:balance;
+  }
+  .reveal p{margin:0;font-size:1.05rem;max-width:30ch;font-weight:600;line-height:1.4}
+  .again{
+    margin-top:6px;border:0;cursor:pointer;
+    background:var(--joke-ink);color:var(--joke-bg);
+    font:inherit;font-weight:800;font-size:1rem;letter-spacing:.04em;
+    padding:14px 26px;border-radius:999px;
+  }
+  .again:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="wrap">
+  <div class="term" id="term">
+    <div class="bar"><span class="dot"></span><span id="barText">SYSTEM ACCESS</span></div>
+    <div class="log" id="log"></div>
+    <div class="progress">
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+      <div class="pnum" id="pnum">0%</div>
+    </div>
+    <div class="hint">Wag mong isara... <b>tumatagal pa 'to</b> 😏 <span id="clock"></span></div>
+  </div>
+</div>
+
+<div class="cracks" id="cracks" aria-hidden="true">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="none">
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.4">
+      <path d="M200 400 L120 120 M200 400 L80 300 M200 400 L60 520 M200 400 L160 700 M200 400 L300 650 M200 400 L360 480 M200 400 L330 180 M200 400 L240 90"/>
+      <path d="M120 120 L40 40 M120 120 L180 60 M80 300 L20 260 M60 520 L10 600 M160 700 L120 790 M300 650 L380 760 M360 480 L395 560 M330 180 L390 120 M240 90 L260 10"/>
+      <path d="M200 400 L150 250 M200 400 L250 330 M200 400 L140 450 M200 400 L270 500" stroke-opacity="0.5" stroke-width="1"/>
+    </g>
+    <circle cx="200" cy="400" r="26" fill="none" stroke="#fff" stroke-opacity="0.7" stroke-width="1.4"/>
+    <circle cx="200" cy="400" r="12" fill="none" stroke="#fff" stroke-opacity="0.5"/>
+  </svg>
+</div>
+
+<div class="reveal" id="reveal">
+  <div class="emoji">😂</div>
+  <h1>Joke lang!</h1>
+  <p>Hindi na-hack ang phone mo, pre. Web page lang 'to — ligtas ang device at data mo. Nagawan ka lang ng kalokohan. 🤪</p>
+  <button class="again" id="again">Ulitin / Isahan ang iba 🔁</button>
+</div>
+
+<script>
+  var log = document.getElementById('log');
+  var pfill = document.getElementById('pfill');
+  var pnum = document.getElementById('pnum');
+  var wrap = document.getElementById('wrap');
+  var cracks = document.getElementById('cracks');
+  var reveal = document.getElementById('reveal');
+  var barText = document.getElementById('barText');
+  var clock = document.getElementById('clock');
+
+  var DURATION = 60000; // 1 minute of drama before reveal
+
+  function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+  // messages drip in over the full minute (the pool loops / shuffles so it never runs dry)
+  var pool = [
+    ['Connecting to device...', 'dim'],
+    ['>> target: THIS PHONE 📱', 'ok'],
+    ['Bypassing lock screen', 'ok'],
+    ['Decrypting passcode 0x4F2A...', 'dim'],
+    ['Reading contacts.........', 'dim'],
+    ['Accessing camera roll 📸', 'warn'],
+    ['Downloading all photos...', 'warn'],
+    ['Reading chat messages 💬', 'warn'],
+    ['Cloning SIM card', 'warn'],
+    ['Scanning gallery... 847 files', 'dim'],
+    ['Installing shoti.exe', 'warn'],
+    ['Enabling front camera 👁', 'warn'],
+    ['Uploading to server 23%...', 'dim'],
+    ['ERROR? ... hindi, tuloy pa 😈', 'ok'],
+    ['Reading Gcash balance 💸', 'warn'],
+    ['Copying saved passwords', 'warn'],
+    ['Mic access... LISTENING 🎙', 'warn'],
+    ['Taking control of phone', 'warn'],
+    ['Tracking GPS location 📍', 'warn'],
+    ['Hindi mo na mapipigilan 😈', 'ok']
+  ];
+
+  var startTime = 0, lineTimer = null, buzzTimer = null, tick = null, poolIdx = 0, finished = false;
+
+  function addLine(text, cls){
+    var d = document.createElement('div');
+    d.className = 'line';
+    d.innerHTML = '<span class="'+cls+'">'+text+'</span>';
+    log.appendChild(d);
+    while(log.childNodes.length > 10) log.removeChild(log.firstChild);
+  }
+
+  function elapsed(){ return Date.now() - startTime; }
+
+  // keep re-triggering vibration so it feels continuous for the whole minute,
+  // getting more intense as the "hack" progresses
+  function scheduleBuzz(){
+    if(finished) return;
+    var t = elapsed() / DURATION; // 0 -> 1
+    buzz(30 + Math.round(t*90));                 // single pulse, grows 30ms -> 120ms
+    var gap = 700 - Math.round(t*560);           // pulses get closer: ~700ms -> ~140ms
+    buzzTimer = setTimeout(scheduleBuzz, Math.max(120, gap));
+  }
+
+  function scheduleLine(){
+    if(finished) return;
+    var item = pool[poolIdx % pool.length];
+    poolIdx++;
+    addLine(item[0], item[1]);
+    var t = elapsed() / DURATION;
+    if(t > 0.12){ barText.textContent = 'HACKING...'; wrap.classList.add('glitch'); document.body.classList.add('scan'); }
+    var gap = 1400 - Math.round(t*900);          // lines speed up over the minute
+    lineTimer = setTimeout(scheduleLine, Math.max(400, gap));
+  }
+
+  function updateClock(){
+    if(finished) return;
+    var left = Math.max(0, DURATION - elapsed());
+    var secs = Math.ceil(left/1000);
+    clock.textContent = '(' + secs + 's)';
+    var prog = Math.min(99, Math.round((elapsed()/DURATION)*100));
+    pfill.style.width = prog + '%';
+    pnum.textContent = prog + '%';
+    if(elapsed() >= DURATION){ finish(); return; }
+    tick = setTimeout(updateClock, 250);
+  }
+
+  function clearAll(){
+    clearTimeout(lineTimer); clearTimeout(buzzTimer); clearTimeout(tick);
+  }
+
+  function finish(){
+    finished = true;
+    clearAll();
+    buzz(0); // stop the running vibration
+    pfill.style.width = '100%';
+    pnum.textContent = '100%';
+    clock.textContent = '';
+    addLine('ACCESS GRANTED ✔', 'warn');
+    buzz([140,70,140,70,300]);
+    cracks.classList.add('show');
+    setTimeout(function(){
+      wrap.classList.remove('glitch');
+      document.body.classList.remove('scan');
+      cracks.classList.remove('show');
+      reveal.classList.add('show');
+      buzz([60,40,60]);
+    }, 1500);
+  }
+
+  function start(){
+    finished = false;
+    poolIdx = 0;
+    startTime = Date.now();
+    log.innerHTML = '';
+    pfill.style.width = '0%';
+    pnum.textContent = '0%';
+    reveal.classList.remove('show');
+    barText.textContent = 'SYSTEM ACCESS';
+    clearAll();
+    scheduleLine();
+    scheduleBuzz();
+    updateClock();
+  }
+
+  document.getElementById('again').addEventListener('click', function(e){
+    e.stopPropagation();
+    start();
+  });
+
+  start();
+</script>
+</body>
+</html>
